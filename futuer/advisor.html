@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المستشار الذكي</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Scripts -->
+    <script src="js/i18n.js"></script>
+    <script src="js/theme.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">🤖 المستشار الذكي</h1>
+                <nav class="nav">
+                    <button id="homeBtn" class="btn-icon">🏠</button>
+                    <button id="dashboardBtn" class="btn-icon">📊</button>
+                    <button id="themeSettingsBtn" class="btn-icon">🎨</button>
+                    <button id="themeToggle" class="btn-icon">🌙</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+
+            <section class="card input-section">
+                <div class="ai-header">
+                    <div class="ai-avatar">🤖</div>
+                    <div class="ai-intro">
+                        <h2>مرحباً! أنا مستشارك الذكي للتخطيط الحضري.</h2>
+                        <p>سأقوم بتحليل بيانات مدينتك وتقديم توصيات مخصصة لسد الفجوات وتحسين جودة الحياة.</p>
+                    </div>
+                </div>
+
+                <div class="api-key-section"
+                    style="background: var(--bg-primary); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">🔑 مفتاح الذكاء الاصطناعي
+                        (Gemini API) <span style="font-size: 0.8em; font-weight: normal;">(اختياري - للتحليل
+                            المتقدم)</span></label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="password" id="apiKeyInput" class="input-field" placeholder="لصق مفتاح API هنا..."
+                            style="direction: ltr;">
+                        <button id="saveKeyBtn" class="btn-secondary">حفظ</button>
+                    </div>
+                    <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-secondary);">يمكنك الحصول على
+                        مفتاح مجاني من <a href="https://aistudio.google.com/app/apikey" target="_blank"
+                            style="color: var(--color-primary);">Google AI Studio</a>. إذا لم يتوفر، سيتم استخدام
+                        التحليل الداخلي البسيط.</p>
+                </div>
+
+                <div class="button-group" style="margin-top: 1.5rem;">
+                    <button id="analyzeBtn" class="btn-primary">🧠 تحليل البيانات الآن</button>
+                </div>
+            </section>
+
+            <section id="resultsSection" class="results-section hidden">
+                <h2 class="section-title">📊 نتائج التحليل والتوصيات</h2>
+
+                <div id="aiRecommendations" class="recommendations-grid">
+                    <!-- Dynamic Content -->
+                </div>
+
+                <div class="card result-category" style="margin-top: 2rem;">
+                    <h3 class="category-title">🚫 المخاطر الحرجة</h3>
+                    <ul id="criticalRisks" class="risk-list">
+                        <!-- Dynamic Content -->
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Theme Settings Modal (Reused) -->
+    <div id="themeModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎨 تخصيص المظهر</h3>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="window.themeManager.setPalette('blue')">أزرق</button>
+                    <button class="btn-secondary" onclick="window.themeManager.setPalette('green')">أخضر</button>
+                    <button class="btn-secondary" onclick="window.themeManager.setPalette('purple')">بنفسجي</button>
+                    <button class="btn-secondary" onclick="window.themeManager.setPalette('orange')">برتقالي</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/advisor.js"></script>
+</body>
+
+</html>

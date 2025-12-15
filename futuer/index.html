@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="حاسبة احتياجات الخدمات الأساسية - احسب احتياجات مدينتك من الخدمات الأساسية">
+    <meta name="theme-color" content="#2563eb">
+
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="حاسبة الخدمات">
+
+    <title data-i18n="app.title">حاسبة احتياجات الخدمات الأساسية</title>
+
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Charts specific styles */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: var(--spacing-xl);
+            margin-top: var(--spacing-xl);
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            padding: var(--spacing-xl);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .chart-container:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-2px);
+        }
+
+        .chart-container h3 {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+            color: var(--color-primary);
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+
+        .chart-container canvas {
+            max-height: 400px;
+            width: 100% !important;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Install PWA Banner -->
+    <div id="installBanner" class="install-banner hidden">
+        <div class="install-content">
+            <span class="install-icon">📱</span>
+            <span>ثبّت التطبيق للوصول السريع والعمل بدون إنترنت</span>
+            <button id="installBtn" class="btn-install">تثبيت</button>
+            <button id="dismissBtn" class="btn-dismiss">×</button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">🏙️ <span data-i18n="app.title">حاسبة احتياجات الخدمات الأساسية</span></h1>
+                <nav class="nav">
+                    <button id="langToggle" class="btn-icon" aria-label="Language">
+                        🌐 EN
+                    </button>
+                    <button id="themeSettingsBtn" class="btn-icon" aria-label="Theme Settings">
+                        🎨
+                    </button>
+                    <button id="themeToggle" class="btn-icon" aria-label="تبديل الوضع الليلي">
+                        🌙
+                    </button>
+                    <button id="dashboardBtn" class="btn-secondary" data-i18n="nav.dashboard">
+                        📊 لوحة التحكم
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Input Section -->
+            <section class="card input-section">
+                <h2 class="section-title" data-i18n="input.title">📝 المعلومات الأساسية</h2>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="cityName" class="input-label" data-i18n="input.city">اسم المدينة</label>
+                        <input type="text" id="cityName" class="input-field" placeholder="أدخل اسم المدينة..."
+                            value="المدينة النموذجية" data-i18n="input.placeholder.city">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="population" class="input-label">
+                            <span data-i18n="input.population">عدد السكان (A)</span>
+                            <span class="tooltip" data-tooltip="العدد الإجمالي للسكان في المنطقة المستهدفة">ℹ️</span>
+                        </label>
+                        <input type="number" id="population" class="input-field" placeholder="مثال: 100000" min="0">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="familySize" class="input-label">
+                            <span data-i18n="input.familySize">حجم الأسرة (D)</span>
+                            <span class="tooltip" data-tooltip="متوسط عدد الأفراد في الأسرة الواحدة">ℹ️</span>
+                        </label>
+                        <input type="number" id="familySize" class="input-field" placeholder="مثال: 5" min="1"
+                            step="0.1">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="urbanPopulation" class="input-label">
+                            <span data-i18n="input.urbanPopulation">عدد السكان الحضر (U)</span>
+                            <span class="tooltip" data-tooltip="عدد السكان في المناطق الحضرية">ℹ️</span>
+                        </label>
+                        <input type="number" id="urbanPopulation" class="input-field" placeholder="مثال: 80000" min="0">
+                    </div>
+                </div>
+
+                <div class="button-group"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+                    <button id="calculateBtn" class="btn-primary">
+                        data-i18n="btn.calculate">🧮 حساب الاحتياجات القياسية
+                    </button>
+                    <button id="calculateGapsBtn" class="btn-primary"
+                        style="background: linear-gradient(135deg, #10b981, #059669);" data-i18n="btn.calculateGaps">
+                        📊 احسب الفجوات
+                    </button>
+                    <button id="costBtn" class="btn-primary"
+                        style="background: linear-gradient(135deg, #f59e0b, #d97706);"
+                        onclick="window.location.href='cost_calculator.html'">
+                        💰 حاسبة التكاليف
+                    </button>
+                    <button id="projBtn" class="btn-primary"
+                        style="background: linear-gradient(135deg, #7c3aed, #6d28d9);"
+                        onclick="window.location.href='projections.html'">
+                        📈 التوقعات
+                    </button>
+                    <button id="mapBtn" class="btn-primary"
+                        style="grid-column: span 2; background: linear-gradient(135deg, #3b82f6, #2563eb); margin-top: 0.5rem;"
+                        onclick="window.location.href='map.html'">
+                        🗺️ الخريطة التفاعلية
+                    </button>
+                    <button id="advisorBtn" class="btn-primary"
+                        style="grid-column: span 2; background: linear-gradient(135deg, #db2777, #be185d); margin-top: 0.5rem;"
+                        onclick="window.location.href='advisor.html'">
+                        🤖 المستشار الذكي
+                    </button>
+                    <button id="compareBtn" class="btn-primary"
+                        style="grid-column: span 2; background: linear-gradient(135deg, #4b5563, #374151); margin-top: 0.5rem;"
+                        onclick="window.location.href='comparison.html'">
+                        ⚖️ مقارنة المدن
+                    </button>
+                </div>
+                <div class="button-group" style="margin-top: var(--spacing-md);">
+                    <button id="resetBtn" class="btn-secondary">
+                        data-i18n="btn.reset">🔄 إعادة تعيين
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden">
+                <div class="results-header">
+                    <h2 class="section-title" data-i18n="results.title">📈 تقرير الاحتياجات الخدمية</h2>
+                    <div class="results-actions">
+                        <button id="printBtn" class="btn-icon" aria-label="طباعة التقرير" data-i18n="btn.print">
+                            🖨️ طباعة
+                        </button>
+                        <button id="exportExcelBtn" class="btn-icon" aria-label="تصدير إلى Excel" data-i18n="btn.excel">
+                            📊 Excel
+                        </button>
+                        <button id="shareBtn" class="btn-icon" aria-label="مشاركة التقرير" data-i18n="btn.share">
+                            🔗 مشاركة
+                        </button>
+                        <button id="qrBtn" class="btn-icon" aria-label="إنشاء رمز QR" data-i18n="btn.qr">
+                            📱 QR
+                        </button>
+                        <button id="saveBtn" class="btn-primary" data-i18n="btn.save">
+                            💾 حفظ التقرير
+                        </button>
+                    </div>
+                </div>
+
+                <div id="reportContent" class="report-content">
+                    <div class="report-header">
+                        <h3 id="reportCity" class="report-city"></h3>
+                        <p id="reportDate" class="report-date"></p>
+                        <div id="reportInputs" class="report-inputs"></div>
+                    </div>
+
+                    <!-- Housing Services -->
+                    <div class="card result-category">
+                        <h3 class="category-title" data-i18n="category.housing">🏘️ خدمات السكن</h3>
+                        <div class="results-table">
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.requiredHousing">عدد المساكن القياسي
+                                    المطلوبة</span>
+                                <span id="result_requiredHousing" class="result-value"></span>
+                                <span class="result-formula">السكان ÷ حجم الأسرة</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.housingGap">الفجوة في عدد المساكن</span>
+                                <span id="result_housingGap" class="result-value highlight"></span>
+                                <span class="result-formula">المطلوب - الحالي</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.housingGapPercent">نسبة الفجوة</span>
+                                <span id="result_housingGapPercent" class="result-value highlight"></span>
+                                <span class="result-formula">(الفجوة ÷ المطلوب) × 100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Utilities -->
+                    <div class="card result-category">
+                        <h3 class="category-title" data-i18n="category.utilities">💧 المياه والطاقة والنفايات</h3>
+                        <div class="results-table">
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.waste">كمية النفايات المطلوب رفعها
+                                    يوميًا</span>
+                                <span id="result_waste" class="result-value"></span>
+                                <span class="result-formula">السكان × 1 كجم ÷ 1000 = طن</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.drinkingWater">كمية مياه الشرب المطلوبة
+                                    يوميًا</span>
+                                <span id="result_drinkingWater" class="result-value"></span>
+                                <span class="result-formula">السكان × 250 لتر ÷ 1000 = م³</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.sewerWater">كمية مياه المجاري الناتجة
+                                    يوميًا</span>
+                                <span id="result_sewerWater" class="result-value"></span>
+                                <span class="result-formula">السكان الحضر × 200 لتر ÷ 1000 = م³</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.electricity">كمية الطاقة الكهربائية
+                                    المطلوبة</span>
+                                <span id="result_electricity" class="result-value"></span>
+                                <span class="result-formula">السكان × 1 ميجاواط</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education Services -->
+                    <div class="card result-category">
+                        <h3 class="category-title" data-i18n="category.education">🎓 الخدمات التعليمية</h3>
+                        <div class="results-table">
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.primaryClasses">عدد الشعب الدراسية للمرحلة
+                                    الابتدائية</span>
+                                <span id="result_primaryClasses" class="result-value"></span>
+                                <span class="result-formula">(السكان × 0.15) ÷ 30</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.secondaryClasses">عدد الشعب الدراسية للمرحلة
+                                    الثانوية</span>
+                                <span id="result_secondaryClasses" class="result-value"></span>
+                                <span class="result-formula">(السكان × 0.13) ÷ 30</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.primaryTeachers">عدد الكوادر التعليمية
+                                    للمرحلة الابتدائية</span>
+                                <span id="result_primaryTeachers" class="result-value"></span>
+                                <span class="result-formula">(السكان × 0.17) ÷ 20</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.secondaryTeachers">عدد الكوادر التعليمية
+                                    للمرحلة الثانوية</span>
+                                <span id="result_secondaryTeachers" class="result-value"></span>
+                                <span class="result-formula">(السكان × 0.13) ÷ 20</ span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Services -->
+                    <div class="card result-category">
+                        <h3 class="category-title" data-i18n="category.health">🏥 الخدمات الصحية</h3>
+                        <div class="results-table">
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.hospitals">عدد المستشفيات العامة
+                                    المطلوبة</span>
+                                <span id="result_hospitals" class="result-value"></span>
+                                <span class="result-formula">السكان ÷ 100000</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.healthCenters">عدد المراكز الصحية
+                                    المطلوبة</span>
+                                <span id="result_healthCenters" class="result-value"></span>
+                                <span class="result-formula">السكان ÷ 10000</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.doctors">عدد الأطباء المطلوبين</span>
+                                <span id="result_doctors" class="result-value"></span>
+                                <span class="result-formula">السكان ÷ 1000</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.hospitalBeds">عدد الأسرّة في المستشفيات
+                                    المطلوبة</span>
+                                <span id="result_hospitalBeds" class="result-value"></span>
+                                <span class="result-formula">السكان ÷ 500</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.healthProfessionals">عدد ذوي المهن الصحية
+                                    المطلوبة</span>
+                                <span id="result_healthProfessionals" class="result-value"></span>
+                                <span class="result-formula">(السكان ÷ 1000) × 8</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.nurses">عدد الملاكات التمريضية
+                                    المطلوبة</span>
+                                <span id="result_nurses" class="result-value"></span>
+                                <span class="result-formula">(السكان ÷ 1000) × 4</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.ambulances">عدد سيارات الإسعاف
+                                    المطلوبة</span>
+                                <span id="result_ambulances" class="result-value"></span>
+                                <span class="result-formula">السكان ÷ 20000 (المعيار الدولي)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recreation & Religious Services -->
+                    <div class="card result-category">
+                        <h3 class="category-title" data-i18n="category.recreation">⚽ الخدمات الترفيهية والدينية</h3>
+                        <div class="results-table">
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.sportsFields">مجموع مساحات الملاعب
+                                    الرياضية</span>
+                                <span id="result_sportsFields" class="result-value"></span>
+                                <span class="result-formula">(السكان × 0.13 + 2) م²</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.parks">مجموع مساحات الساحات والحدائق
+                                    العامة</span>
+                                <span id="result_parks" class="result-value"></span>
+                                <span class="result-formula">السكان × 10 م² (المعيار الدولي)</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.mosques">عدد المساجد الرئيسية
+                                    المطلوبة</span>
+                                <span id="result_mosques" class="result-value"></span>
+                                <span class="result-formula">السكان ÷ 5000</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label" data-i18n="label.youthCenters">عدد مراكز الشباب
+                                    المطلوبة</span>
+                                <span id="result_youthCenters" class="result-value"></span>
+                                <span class="result-formula">السكان ÷ 38000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section id="chartsSection" class="card hidden">
+                <h2 class="section-title">📊 التحليل البصري</h2>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>توزيع الخدمات</h3>
+                        <canvas id="servicesDistributionChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>مقارنة الخدمات</h3>
+                        <canvas id="servicesComparisonChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="btn.qr">رمز QR للمشاركة</h3>
+                <button class="modal-close" aria-label="إغلاق">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="qrcode" class="qr-container"></div>
+                <p class="qr-instructions">امسح الرمز للوصول إلى التقرير</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="btn.share">مشاركة التقرير</h3>
+                <button class="modal-close" aria-label="إغلاق">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="share-link-container">
+                    <input type="text" id="shareLink" class="share-link" readonly>
+                    <button id="copyLinkBtn" class="btn-primary" data-i18n="btn.copy">نسخ الرابط</button>
+                </div>
+                <p class="share-instructions">شارك هذا الرابط لعرض التقرير</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Settings Modal -->
+    <div id="themeModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎨 تخصيص المظهر</h3>
+                <button class="modal-close" aria-label="إغلاق">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="theme-section">
+                    <h4>الوضع</h4>
+                    <div class="button-group">
+                        <button id="modeLight" class="btn-secondary"
+                            onclick="window.themeManager.applyMode('light'); localStorage.setItem('themeMode', 'light');">☀️
+                            فاتح</button>
+                        <button id="modeDark" class="btn-secondary"
+                            onclick="window.themeManager.applyMode('dark'); localStorage.setItem('themeMode', 'dark');">🌙
+                            داكن</button>
+                    </div>
+                </div>
+                <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border-color);">
+                <div class="theme-section">
+                    <h4>لون النظام</h4>
+                    <div class="color-options" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="color-btn"
+                            style="background: #2563eb; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;"
+                            onclick="window.themeManager.setPalette('blue')" aria-label="أزرق"></button>
+                        <button class="color-btn"
+                            style="background: #059669; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;"
+                            onclick="window.themeManager.setPalette('green')" aria-label="أخضر"></button>
+                        <button class="color-btn"
+                            style="background: #7c3aed; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;"
+                            onclick="window.themeManager.setPalette('purple')" aria-label="بنفسجي"></button>
+                        <button class="color-btn"
+                            style="background: #ea580c; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;"
+                            onclick="window.themeManager.setPalette('orange')" aria-label="برتقالي"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 حاسبة احتياجات الخدمات الأساسية | تطبيق PWA</p>
+            <p style="margin-top: 0.5rem; opacity: 0.8;">تطوير: <strong>Ali.Q</strong> 👨‍💻</p>
+        </div>
+    </footer>
+
+    <!-- Libraries -->
+    <script src="lib/xlsx.full.min.js"></script>
+    <script src="lib/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/sharing.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/pwa-install.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Register Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            });
+        }
+    </script>
+</body>
+
+</html>

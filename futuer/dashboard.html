@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="لوحة التحكم - التقارير المحفوظة">
+    <meta name="theme-color" content="#2563eb">
+
+    <title>لوحة التحكم - حاسبة احتياجات الخدمات</title>
+
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Dashboard-specific styles */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-xl);
+        }
+
+        .report-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-lg);
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .report-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--color-primary);
+        }
+
+        .report-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .report-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin: 0;
+        }
+
+        .report-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .report-info {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .report-info-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-small {
+            padding: var(--spacing-xs) var(--spacing-md);
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+            color: white;
+            padding: var(--spacing-xl);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-2xl);
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .filter-container {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">📊 لوحة التحكم</h1>
+                <nav class="nav">
+                    <button id="themeToggle" class="btn-icon" aria-label="تبديل الوضع الليلي">
+                        🌙
+                    </button>
+                    <button id="homeBtn" class="btn-secondary">
+                        🏠 الرئيسية
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Statistics -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalReports">0</div>
+                    <div class="stat-label">إجمالي التقارير</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <div class="stat-value" id="totalGapsReports">0</div>
+                    <div class="stat-label">إجمالي تقارير الفجوات</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                    <div class="stat-value" id="totalNeedsReports">0</div>
+                    <div class="stat-label">إجمالي تقارير الاحتياجات</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card">
+                <h2 class="section-title">🔍 البحث والفلترة</h2>
+                <div class="filter-container">
+                    <div class="input-group search-box">
+                        <input type="text" id="searchInput" class="input-field" placeholder="ابحث عن مدينة...">
+                    </div>
+                    <button id="sortByDateBtn" class="btn-secondary">
+                        📅 فرز بالتاريخ
+                    </button>
+                    <button id="sortByPopBtn" class="btn-secondary">
+                        👥 فرز بعدد السكان
+                    </button>
+                    <button id="exportAllBtn" class="btn-secondary">
+                        📥 نسخ احتياطي (JSON)
+                    </button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                    <button id="importBtn" class="btn-secondary"
+                        onclick="document.getElementById('importFile').click()">
+                        📤 استعادة بيانات
+                    </button>
+                    <button id="clearAllBtn" class="btn-secondary" style="color: var(--color-danger);">
+                        🗑️ حذف الكل
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reports Grid -->
+            <div id="reportsContainer" class="dashboard-grid">
+                <!-- Reports will be inserted here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-state-icon">📋</div>
+                <h3>لا توجد تقارير محفوظة</h3>
+                <p>ابدأ بإنشاء تقرير جديد من الصفحة الرئيسية</p>
+                <button id="createNewBtn" class="btn-primary" style="margin-top: var(--spacing-lg);">
+                    ➕ إنشاء تقرير جديد
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 حاسبة احتياجات الخدمات الأساسية | تطبيق PWA</p>
+            <p style="margin-top: 0.5rem; opacity: 0.8;">تطوير: <strong>Ali.Q</strong> 👨‍💻</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script>
+        // Dashboard Logic
+        let allReports = [];
+        let filteredReports = [];
+
+        // DOM Elements
+        const elements = {
+            reportsContainer: document.getElementById('reportsContainer'),
+            emptyState: document.getElementById('emptyState'),
+            totalReports: document.getElementById('totalReports'),
+            totalGapsReports: document.getElementById('totalGapsReports'),
+            totalNeedsReports: document.getElementById('totalNeedsReports'),
+            searchInput: document.getElementById('searchInput'),
+            sortByDateBtn: document.getElementById('sortByDateBtn'),
+            sortByPopBtn: document.getElementById('sortByPopBtn'),
+            exportAllBtn: document.getElementById('exportAllBtn'),
+            clearAllBtn: document.getElementById('clearAllBtn'),
+            homeBtn: document.getElementById('homeBtn'),
+            themeToggle: document.getElementById('themeToggle'),
+            createNewBtn: document.getElementById('createNewBtn')
+        };
+
+        // Load and display reports
+        async function loadReports() {
+            try {
+                allReports = await window.storageManager.getAllReports();
+                filteredReports = [...allReports];
+
+                updateStatistics();
+                displayReports();
+            } catch (error) {
+                console.error('Error loading reports:', error);
+            }
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalReports = allReports.length;
+
+            // Count gaps reports (check if gapsData exists in localStorage)
+            let totalGaps = 0;
+            try {
+                const gapsData = localStorage.getItem('gapsData');
+                if (gapsData) totalGaps = 1;
+            } catch (e) { }
+
+            // Count needs reports (check if needsData exists in localStorage)
+            let totalNeeds = 0;
+            try {
+                const needsData = localStorage.getItem('needsData');
+                if (needsData) totalNeeds = 1;
+            } catch (e) { }
+
+            elements.totalReports.textContent = totalReports.toLocaleString('ar-EG');
+            elements.totalGapsReports.textContent = totalGaps.toLocaleString('ar-EG');
+            elements.totalNeedsReports.textContent = totalNeeds.toLocaleString('ar-EG');
+        }
+
+        // Display reports
+        function displayReports() {
+            elements.reportsContainer.innerHTML = '';
+
+            if (filteredReports.length === 0) {
+                elements.emptyState.classList.remove('hidden');
+                return;
+            }
+
+            elements.emptyState.classList.add('hidden');
+
+            filteredReports.forEach(report => {
+                const card = createReportCard(report);
+                elements.reportsContainer.appendChild(card);
+            });
+        }
+
+        // Create report card
+        function createReportCard(report) {
+            const card = document.createElement('div');
+            card.className = 'report-card';
+
+            const formattedDate = new Intl.DateTimeFormat('ar-EG', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            }).format(new Date(report.timestamp || report.createdAt));
+
+            card.innerHTML = `
+                <div class="report-card-header">
+                    <h3 class="report-title">🏙️ ${report.cityName}</h3>
+                </div>
+                <div class="report-date">${formattedDate}</div>
+                <div class="report-info">
+                    <div class="report-info-item">
+                        <span>عدد السكان:</span>
+                        <strong>${(report.population || 0).toLocaleString('ar-EG')}</strong>
+                    </div>
+                    <div class="report-info-item">
+                        <span>حجم الأسرة:</span>
+                        <strong>${(report.familySize || 0).toLocaleString('ar-EG')}</strong>
+                    </div>
+                    <div class="report-info-item">
+                        <span>المساكن المطلوبة:</span>
+                        <strong>${(report.results?.requiredHousing || 0).toLocaleString('ar-EG', { maximumFractionDigits: 0 })}</strong>
+                    </div>
+                </div>
+                <div class="report-actions">
+                    <button class="btn-primary btn-small" onclick="viewReport(${report.id})">عرض</button>
+                    <button class="btn-secondary btn-small" onclick="deleteReport(${report.id})">حذف</button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // View report
+        function viewReport(id) {
+            window.location.href = `index.html?reportId=${id}`;
+        }
+
+        // Delete report
+        async function deleteReport(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا التقرير؟')) {
+                return;
+            }
+
+            try {
+                await window.storageManager.deleteReport(id);
+                await loadReports();
+            } catch (error) {
+                console.error('Error deleting report:', error);
+                alert('فشل حذف التقرير');
+            }
+        }
+
+        // Search reports
+        function searchReports(query) {
+            query = query.toLowerCase().trim();
+
+            if (!query) {
+                filteredReports = [...allReports];
+            } else {
+                filteredReports = allReports.filter(report =>
+                    report.cityName.toLowerCase().includes(query)
+                );
+            }
+
+            displayReports();
+        }
+
+        // Sort by date
+        function sortByDate() {
+            filteredReports.sort((a, b) => {
+                const dateA = new Date(a.timestamp || a.createdAt);
+                const dateB = new Date(b.timestamp || b.createdAt);
+                return dateB - dateA;
+            });
+            displayReports();
+        }
+
+        // Sort by population
+        function sortByPopulation() {
+            filteredReports.sort((a, b) => (b.population || 0) - (a.population || 0));
+            displayReports();
+        }
+
+        // Export all
+        async function exportAll() {
+            await window.storageManager.exportToJSON();
+        }
+
+        // Clear all
+        async function clearAll() {
+            await window.storageManager.clearAllData();
+            await loadReports();
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+
+            elements.themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // Load theme
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            elements.themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // Event listeners
+        elements.searchInput.addEventListener('input', (e) => searchReports(e.target.value));
+        elements.sortByDateBtn.addEventListener('click', sortByDate);
+        elements.sortByPopBtn.addEventListener('click', sortByPopulation);
+        elements.exportAllBtn.addEventListener('click', exportAll);
+        elements.clearAllBtn.addEventListener('click', clearAll);
+
+        // Import Logic
+        document.getElementById('importFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                await window.storageManager.importFromJSON(file);
+                await loadReports();
+                alert('تم استعادة البيانات بنجاح ✅');
+            } catch (err) {
+                console.error(err);
+                alert('فشل استعادة البيانات. تأكد من صحة الملف.');
+            }
+        });
+
+        elements.homeBtn.addEventListener('click', () => window.location.href = 'index.html');
+        elements.themeToggle.addEventListener('click', toggleTheme);
+        elements.createNewBtn.addEventListener('click', () => window.location.href = 'index.html');
+
+        // Initialize
+        loadTheme();
+        loadReports();
+    </script>
+</body>
+
+</html>

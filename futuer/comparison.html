@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقارنة المدن</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Scripts -->
+    <script src="js/i18n.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">⚖️ مقارنة المدن</h1>
+                <nav class="nav">
+                    <button id="homeBtn" class="btn-icon">🏠</button>
+                    <button id="dashboardBtn" class="btn-icon">📊</button>
+                    <button id="themeSettingsBtn" class="btn-icon">🎨</button>
+                    <button id="themeToggle" class="btn-icon">🌙</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+
+            <section class="card input-section">
+                <h2 class="section-title">اختيار المدن للمقارنة</h2>
+                <div class="alert-box info">
+                    <p>قم بحفظ تقارير مختلفة لمدن متعددة من الصفحة الرئيسية لتظهر هنا.</p>
+                </div>
+
+                <div id="citySelectionHelper" style="margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <!-- Checkboxes will be injected -->
+                    <div class="loading-spinner">جاري تحميل التقارير المحفوظة...</div>
+                </div>
+
+                <div class="button-group" style="margin-top: 1.5rem;">
+                    <button id="compareBtn" class="btn-primary">📊 بدء المقارنة</button>
+                </div>
+            </section>
+
+            <section id="resultsSection" class="results-section hidden">
+                <h2 class="section-title">نتائج المقارنة</h2>
+
+                <div class="card chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+
+                <div class="card result-category" style="margin-top: 2rem;">
+                    <div class="table-container">
+                        <table class="data-table" id="comparisonTable">
+                            <thead>
+                                <tr id="tableHeaderRow">
+                                    <th>المؤشر</th>
+                                    <!-- City Columns injected here -->
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- Data Rows injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Theme Modal -->
+    <div id="themeModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎨 تخصيص المظهر</h3>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="window.themeManager.setPalette('blue')">أزرق</button>
+                    <button class="btn-secondary" onclick="window.themeManager.setPalette('green')">أخضر</button>
+                    <button class="btn-secondary" onclick="window.themeManager.setPalette('purple')">بنفسجي</button>
+                    <button class="btn-secondary" onclick="window.themeManager.setPalette('orange')">برتقالي</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/compare.js"></script>
+</body>
+
+</html>

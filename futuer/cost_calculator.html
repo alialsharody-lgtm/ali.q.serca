@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title data-i18n="app.costTitle">حاسبة التكاليف والموازنة</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Scripts -->
+    <script src="js/i18n.js"></script>
+    <script src="js/theme.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">💰 <span data-i18n="app.costTitle">حاسبة التكاليف والموازنة</span></h1>
+                <nav class="nav">
+                    <button id="homeBtn" class="btn-icon">🏠</button>
+                    <button id="gapsBtn" class="btn-icon">📉</button>
+                    <button id="langToggle" class="btn-icon" aria-label="Language">🌐 EN</button>
+                    <button id="themeSettingsBtn" class="btn-icon" aria-label="Theme Settings">🎨</button>
+                    <button id="themeToggle" class="btn-icon" aria-label="تبديل الوضع الليلي">🌙</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+
+            <!-- Unit Costs Section -->
+            <section class="card input-section">
+                <h2 class="section-title">💲 تقدير تكاليف الوحدة</h2>
+                <div class="alert-box info">
+                    <p>يرجى إدخال التكلفة التقديرية لكل وحدة خدمية (بالعملة المحلية) لحساب الموازنة المطلوبة.</p>
+                </div>
+
+                <div class="cost-inputs-grid" id="costInputsContainer">
+                    <!-- Dynamic Inputs will be injected here via JS -->
+                    <div class="loading-spinner">جاري تحميل عناصر التكلفة...</div>
+                </div>
+
+                <div class="budget-input-group"
+                    style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <label for="availableBudget" class="input-label">الموازنة المتاحة (اختياري)</label>
+                    <input type="number" id="availableBudget" class="input-field"
+                        placeholder="أدخل الموازنة الكلية المتوفرة...">
+                </div>
+
+                <div class="button-group" style="margin-top: 1.5rem;">
+                    <button id="calculateCostBtn" class="btn-primary">🧮 حساب التكلفة الكلية</button>
+                    <button id="saveCostBtn" class="btn-secondary">💾 حفظ تقديرات التكلفة</button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="costResultsSection" class="results-section hidden">
+                <div class="results-header">
+                    <h2 class="section-title">📊 التقرير المالي</h2>
+                    <div class="results-actions">
+                        <button id="printBtn" class="btn-icon">🖨️</button>
+                    </div>
+                </div>
+
+                <!-- Total Summary Cards -->
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>التكلفة الكلية المطلوبة</h3>
+                        <div class="stat-value" id="totalCostValue">0</div>
+                        <div class="stat-label">عملة محلية</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>حالة الموازنة</h3>
+                        <div class="stat-value" id="budgetStatusValue">-</div>
+                        <div class="stat-label" id="budgetStatusLabel">الفائض / العجز</div>
+                    </div>
+                </div>
+
+                <!-- Breakdown Table -->
+                <div class="card result-category" style="margin-top: 2rem;">
+                    <h3 class="category-title">تفصيل التكاليف حسب القطاع</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الخدمة</th>
+                                    <th>الفجوة (العدد/الكمية)</th>
+                                    <th>تكلفة الوحدة</th>
+                                    <th>التكلفة الإجمالية</th>
+                                </tr>
+                            </thead>
+                            <tbody id="costTableBody">
+                                <!-- JS will populate this -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="card chart-container" style="margin-top: 2rem;">
+                    <canvas id="costChart"></canvas>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Theme Settings Modal -->
+    <div id="themeModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎨 تخصيص المظهر</h3>
+                <button class="modal-close" aria-label="إغلاق">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="theme-section">
+                    <h4>الوضع</h4>
+                    <div class="button-group">
+                        <button id="modeLight" class="btn-secondary"
+                            onclick="window.themeManager.applyMode('light'); localStorage.setItem('themeMode', 'light');">☀️
+                            فاتح</button>
+                        <button id="modeDark" class="btn-secondary"
+                            onclick="window.themeManager.applyMode('dark'); localStorage.setItem('themeMode', 'dark');">🌙
+                            داكن</button>
+                    </div>
+                </div>
+                <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border-color);">
+                <div class="theme-section">
+                    <h4>لون النظام</h4>
+                    <div class="color-options" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="color-btn"
+                            style="background: #2563eb; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;"
+                            onclick="window.themeManager.setPalette('blue')" aria-label="أزرق"></button>
+                        <button class="color-btn"
+                            style="background: #059669; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;"
+                            onclick="window.themeManager.setPalette('green')" aria-label="أخضر"></button>
+                        <button class="color-btn"
+                            style="background: #7c3aed; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;"
+                            onclick="window.themeManager.setPalette('purple')" aria-label="بنفسجي"></button>
+                        <button class="color-btn"
+                            style="background: #ea580c; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); cursor: pointer;"
+                            onclick="window.themeManager.setPalette('orange')" aria-label="برتقالي"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/cost.js"></script>
+</body>
+
+</html>
